@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قرعة هدايا العائلة 🎁</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        display: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF6F0',
+                        sand: '#EFE7DA',
+                        emeraldDeep: '#1E4635',
+                        emeraldSoft: '#2A5E48',
+                        burgundy: '#6B2430',
+                        burgundyDark: '#521A24',
+                        gold: '#C9A255',
+                        goldLight: '#E5CE9A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FAF6F0;
+            background-image: radial-gradient(#E5CE9A38 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #2B2623;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes giftFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(-2deg); }
+        }
+        .animate-float {
+            animation: giftFloat 2.8s ease-in-out infinite;
+        }
+        @keyframes revealPop {
+            0% { opacity: 0; transform: scale(0.84) translateY(12px); }
+            65% { opacity: 1; transform: scale(1.03) translateY(-2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-reveal {
+            animation: revealPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Header -->
+    <header class="bg-emeraldDeep text-white shadow-md border-b-4 border-gold">
+        <div class="max-w-xl mx-auto px-4 py-6 text-center">
+            <div class="text-4xl mb-2 animate-float inline-block">🎁</div>
+            <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-goldLight">
+                قرعة هدايا العائلة 🎁
+            </h1>
+            <p class="text-sand/90 text-xs sm:text-sm mt-1.5">
+                اختر اسمك واكشف هديتك مرة واحدة فقط بكل سرية وخصوصية ✨
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-md bg-white rounded-[2rem] shadow-xl border border-sand overflow-hidden">
+
+            <!-- Loading State -->
+            <div id="loadingState" class="p-10 text-center space-y-3">
+                <div class="w-10 h-10 border-4 border-sand border-t-emeraldDeep rounded-full animate-spin mx-auto"></div>
+                <p class="text-stone-500 font-bold text-sm">جاري الاتصال بالقرعة...</p>
+            </div>
+
+            <!-- Not Generated Yet State -->
+            <div id="notReadyState" class="hidden p-8 text-center space-y-4">
+                <div class="text-5xl">⏳</div>
+                <h2 class="font-display text-xl font-extrabold text-emeraldDeep">القرعة قيد التجهيز</h2>
+                <p class="text-stone-600 text-sm leading-relaxed">
+                    لم يقم المنظّم بتوليد القرعة بعد. يرجى الانتظار قليلاً ثم تحديث الصفحة.
+                </p>
+            </div>
+
+            <!-- Participant Active Form -->
+            <div id="participantFormState" class="hidden p-6 sm:p-8 space-y-5">
+                <div class="text-center space-y-1">
+                    <h2 class="font-display text-xl font-extrabold text-emeraldDeep">من أنت؟</h2>
+                    <p class="text-stone-500 text-sm">اختر اسمك من القائمة ثم اضغط لكشف الشخص الذي ستُهديه</p>
+                </div>
+
+                <!-- Searchable Filter Input -->
+                <div class="space-y-2">
+                    <label for="nameSelect" class="block text-xs font-bold text-stone-600">اختر اسمك (26 مشاركاً):</label>
+                    <select id="nameSelect" class="w-full bg-cream border-2 border-sand focus:border-emeraldDeep rounded-2xl px-4 py-3.5 text-base font-bold text-stone-800 focus:outline-none transition cursor-pointer">
+                        <option value="">-- اختر اسمك هنا --</option>
+                    </select>
+                </div>
+
+                <!-- Reveal Button -->
+                <button id="openConfirmBtn" class="w-full bg-burgundy hover:bg-burgundyDark text-white font-bold text-base sm:text-lg py-4 px-6 rounded-2xl shadow-lg border border-gold/40 transition active:scale-95 cursor-pointer flex items-center justify-center gap-2">
+                    <span>اكشف هديتي</span>
+                    <span class="text-xl">🎁</span>
+                </button>
+
+                <div class="bg-cream border border-sand rounded-xl p-3 text-xs text-stone-600 text-center leading-relaxed">
+                    🔒 تنبيه: تظهر النتيجة <strong>مرة واحدة فقط</strong> وتُغلق بعدها نهائياً لمنع أي شخص آخر من رؤيتها.
+                </div>
+            </div>
+
+            <!-- Revealed Result Card -->
+            <div id="resultCardState" class="hidden p-6 sm:p-8 text-center space-y-5">
+                <div class="bg-cream border-2 border-gold rounded-2xl p-6 shadow-inner animate-reveal">
+                    <p class="text-xs sm:text-sm text-stone-500 font-bold mb-1">
+                        أهلاً <span id="revealedGiverName" class="text-emeraldDeep"></span> ✨
+                    </p>
+                    <p class="text-xs text-stone-500 mb-3">طلع لك في القرعة أن تُهدي:</p>
+                    <p id="revealedReceiverName" class="font-display text-3xl sm:text-4xl font-extrabold text-burgundy leading-tight">
+                        ...
+                    </p>
+                </div>
+                <p class="text-emeraldDeep text-sm font-bold leading-relaxed bg-emerald-50 border border-emerald-200 rounded-xl p-3.5">
+                    🤫 احفظ الاسم أو التقط صورة للشاشة الآن! لن يمكنك فتح هذه النتيجة مجدداً.
+                </p>
+                <button id="backHomeBtn" class="w-full py-3 rounded-xl bg-sand/70 hover:bg-sand text-stone-800 font-bold text-sm transition cursor-pointer">
+                    تم، العودة للرئيسية
+                </button>
+            </div>
+
+            <!-- Already Revealed Lock State -->
+            <div id="lockedState" class="hidden p-6 sm:p-8 text-center space-y-4">
+                <div class="w-16 h-16 rounded-full bg-red-50 border-2 border-red-200 text-red-700 flex items-center justify-center text-3xl mx-auto">
+                    🔒
+                </div>
+                <h2 class="font-display text-xl font-extrabold text-burgundy">تم عرض هذه النتيجة مسبقاً</h2>
+                <p class="text-stone-600 text-sm leading-relaxed">
+                    عذراً، لا يمكن عرض النتيجة مرة أخرى للحفاظ على السرية التامة.
+                </p>
+                <button id="backFromLockedBtn" class="w-full py-3 rounded-xl bg-emeraldDeep hover:bg-emeraldSoft text-white font-bold text-sm transition cursor-pointer">
+                    العودة لاختيار اسم آخر
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer with subtle Organizer Button -->
+    <footer class="py-5 text-center space-y-2">
+        <button id="organizerTriggerBtn" class="text-xs text-stone-400 hover:text-emeraldDeep font-bold underline underline-offset-4 transition cursor-pointer px-3 py-1">
+            دخول المنظّم / إدارة المنظّم
+        </button>
+    </footer>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-sand text-center space-y-4 animate-reveal">
+            <div class="text-4xl">⚠️</div>
+            <h3 class="font-display text-xl font-extrabold text-emeraldDeep">تأكيد كشف النتيجة</h3>
+            <p class="text-stone-600 text-sm leading-relaxed">
+                تنبيه: ستظهر لك النتيجة لاسم <strong id="confirmTargetName" class="text-burgundy"></strong> مرة واحدة فقط ولن يمكن عرضها مجدداً. هل أنت متأكد؟
+            </p>
+            <div class="grid grid-cols-1 gap-2.5 pt-2">
+                <button id="confirmRevealBtn" class="w-full bg-burgundy hover:bg-burgundyDark text-white font-bold py-3.5 rounded-2xl shadow-md transition active:scale-95 cursor-pointer">
+                    نعم، اعرضها الآن 🎁
+                </button>
+                <button id="cancelConfirmBtn" class="w-full bg-sand/70 hover:bg-sand text-stone-700 font-bold py-3 rounded-2xl transition cursor-pointer">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organizer PIN Modal -->
+    <div id="pinModal" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl border border-sand text-center space-y-4">
+            <h3 class="font-display text-lg font-extrabold text-emeraldDeep">رمز مرور المنظّم</h3>
+            <input type="password" id="pinInput" inputmode="numeric" placeholder="أدخل رمز المرور" class="w-full text-center tracking-widest bg-cream border-2 border-sand focus:border-emeraldDeep rounded-2xl px-4 py-3 text-lg font-bold focus:outline-none">
+            <div class="grid grid-cols-2 gap-2">
+                <button id="submitPinBtn" class="bg-emeraldDeep hover:bg-emeraldSoft text-white font-bold py-3 rounded-xl transition cursor-pointer">
+                    دخول
+                </button>
+                <button id="cancelPinBtn" class="bg-sand/70 hover:bg-sand text-stone-700 font-bold py-3 rounded-xl transition cursor-pointer">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Organizer Dashboard Modal -->
+    <div id="organizerModal" class="fixed inset-0 bg-stone-900/65 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-5 z-50">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-sand overflow-hidden">
+            <!-- Modal Header -->
+            <div class="bg-emeraldDeep text-white px-5 py-4 flex items-center justify-between border-b-2 border-gold">
+                <div>
+                    <h3 class="font-display text-lg sm:text-xl font-extrabold text-goldLight">لوحة إدارة المنظّم</h3>
+                    <p class="text-xs text-sand/85">متابعة الحالة فقط — النتائج محجوبة تماماً للسرية</p>
+                </div>
+                <button id="closeOrganizerBtn" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-grow">
+                <!-- Controls & Counter -->
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-cream p-4 rounded-2xl border border-sand">
+                    <div class="text-center sm:text-right">
+                        <p class="text-xs text-stone-500 font-bold">إجمالي من كشف هديته:</p>
+                        <p id="revealedCounter" class="font-display text-2xl font-extrabold text-emeraldDeep">0 من 26</p>
+                    </div>
+                    <button id="generateDrawBtn" class="w-full sm:w-auto bg-burgundy hover:bg-burgundyDark text-white font-bold px-5 py-3 rounded-2xl shadow-md transition active:scale-95 cursor-pointer text-sm">
+                        🎲 توليد / إعادة توليد القرعة
+                    </button>
+                </div>
+
+                <!-- Status Table -->
+                <div class="border border-sand rounded-2xl overflow-hidden">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-sand/60 text-stone-700 font-bold">
+                            <tr>
+                                <th class="py-3 px-4">اسم المشارك</th>
+                                <th class="py-3 px-4 text-center">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statusTableBody" class="divide-y divide-sand">
+                            <!-- Filled via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-emeraldDeep text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm opacity-0 pointer-events-none transition-opacity duration-300 z-[70] border border-goldLight/40 whitespace-nowrap">
+        <span id="toastMessage">تم بنجاح</span>
+    </div>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            onSnapshot,
+            runTransaction,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ============================================================
+        // 1. PARTICIPANTS DATA (26 people - Sulaiman excluded)
+        // ============================================================
+        const participants = [
+            // Family 1
+            { id: 'nada', name: 'خالة ندى', family: 1, role: 'adult' },
+            { id: 'dana', name: 'الدانه', family: 1, role: 'girl' },
+            { id: 'fares', name: 'فارس', family: 1, role: 'boy' },
+            // Family 2
+            { id: 'fawzia', name: 'خالة فوزية', family: 2, role: 'adult' },
+            { id: 'azzam', name: 'عزام', family: 2, role: 'boy' },
+            { id: 'ghaid', name: 'غيد', family: 2, role: 'girl' },
+            { id: 'ziyad', name: 'زياد', family: 2, role: 'boy' },
+            { id: 'badr', name: 'بدر', family: 2, role: 'boy' },
+            // Family 3
+            { id: 'badria', name: 'خالة بدرية', family: 3, role: 'adult' },
+            { id: 'ibrahim_k', name: 'ابراهيم الكبيدة', family: 3, role: 'boy' },
+            { id: 'rayan', name: 'ريان', family: 3, role: 'boy' },
+            { id: 'mohammed_k', name: 'محمد الكبيدة', family: 3, role: 'boy' },
+            { id: 'basem', name: 'باسم', family: 3, role: 'boy' },
+            // Family 4
+            { id: 'mona', name: 'خالة منى', family: 4, role: 'adult' },
+            { id: 'ahmed', name: 'احمد', family: 4, role: 'boy' },
+            { id: 'atheer', name: 'اثير', family: 4, role: 'girl' },
+            { id: 'kadi', name: 'كادي', family: 4, role: 'girl' },
+            { id: 'khalid', name: 'خالد', family: 4, role: 'boy' },
+            // Family 5
+            { id: 'noura', name: 'ماما نورة', family: 5, role: 'grandma' },
+            { id: 'maram', name: 'مرام', family: 5, role: 'aunt5' },
+            { id: 'taghreed', name: 'تغريد', family: 5, role: 'aunt5' },
+            { id: 'huda', name: 'هدى', family: 5, role: 'aunt5' },
+            { id: 'mohammed_u', name: 'محمد', family: 5, role: 'uncle5' },
+            // Special Group 6
+            { id: 'haitham', name: 'هيثم', family: 6, role: 'special' },
+            { id: 'abdulaziz', name: 'عبدالعزيز', family: 6, role: 'special' },
+            { id: 'ibrahim_d', name: 'ابراهيم الدعيجي', family: 6, role: 'special' }
+        ];
+
+        const ORGANIZER_PIN = '3553';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(__firebase_config);
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Strict public artifact path rule
+        const drawDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'secret_santa', 'current_draw');
+
+        let currentUser = null;
+        let currentDocData = null;
+        let pendingGiverName = '';
+
+        // ============================================================
+        // 2. CONSTRAINT RULES & MATCHING SOLVER
+        // ============================================================
+        function canGive(giver, receiver) {
+            if (giver.id === receiver.id) return false;
+            if (giver.family === 6 || receiver.family === 6) {
+                return giver.family === 6 && receiver.family === 6;
+            }
+            if (giver.family >= 1 && giver.family <= 4 && giver.family === receiver.family) {
+                return false;
+            }
+            if (giver.role === 'girl' && receiver.role === 'boy') return false;
+            if (giver.role === 'boy' && receiver.role === 'girl') return false;
+            if (giver.family === 5 && receiver.family === 5) {
+                if (giver.role === 'uncle5' || receiver.role === 'uncle5') return true;
+                if (giver.role === 'grandma' && receiver.role === 'aunt5') return false;
+                if (giver.role === 'aunt5' && receiver.role === 'grandma') return false;
+            }
+            return true;
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function solveMatching(group) {
+            const candidatesMap = {};
+            for (const g of group) {
+                candidatesMap[g.id] = shuffle(group.filter(r => canGive(g, r)));
+            }
+            const orderedGivers = shuffle(group).sort((a, b) => candidatesMap[a.id].length - candidatesMap[b.id].length);
+            const used = new Set();
+            const assignment = {};
+
+            function backtrack(idx) {
+                if (idx === orderedGivers.length) return true;
+                const g = orderedGivers[idx];
+                for (const r of candidatesMap[g.id]) {
+                    if (!used.has(r.id)) {
+                        used.add(r.id);
+                        assignment[g.name] = r.name;
+                        if (backtrack(idx + 1)) return true;
+                        used.delete(r.id);
+                        delete assignment[g.name];
+                    }
+                }
+                return false;
+            }
+
+            return backtrack(0) ? assignment : null;
+        }
+
+        function buildValidAssignments() {
+            const mainGroup = participants.filter(p => p.family !== 6);
+            const specialGroup = participants.filter(p => p.family === 6);
+
+            for (let attempt = 0; attempt < 30; attempt++) {
+                const m1 = solveMatching(mainGroup);
+                const m2 = solveMatching(specialGroup);
+                if (m1 && m2) {
+                    return { ...m1, ...m2 };
+                }
+            }
+            return null;
+        }
+
+        // ============================================================
+        // 3. UI HELPERS & STATE SWITCHING
+        // ============================================================
+        const views = ['loadingState', 'notReadyState', 'participantFormState', 'resultCardState', 'lockedState'];
+        function showView(id) {
+            views.forEach(v => {
+                document.getElementById(v).classList.toggle('hidden', v !== id);
+            });
+        }
+
+        function populateSelect() {
+            const select = document.getElementById('nameSelect');
+            select.innerHTML = '<option value="">-- اختر اسمك هنا --</option>';
+            participants.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.name;
+                opt.textContent = p.name;
+                select.appendChild(opt);
+            });
+        }
+
+        function renderOrganizerTable() {
+            const tbody = document.getElementById('statusTableBody');
+            const counterEl = document.getElementById('revealedCounter');
+            const revealedMap = currentDocData?.revealed || {};
+
+            let revealedCount = 0;
+            tbody.innerHTML = '';
+
+            participants.forEach(p => {
+                const isRevealed = Boolean(revealedMap[p.name]?.revealed);
+                if (isRevealed) revealedCount++;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-cream/60 transition';
+                tr.innerHTML = `
+                    <td class="py-3 px-4 font-bold text-stone-800">${p.name}</td>
+                    <td class="py-3 px-4 text-center">
+                        ${isRevealed
+                            ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">تم الكشف والغلق ✅</span>'
+                            : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">لم يفتحها بعد ⏳</span>'
+                        }
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            counterEl.textContent = `${revealedCount} من ${participants.length}`;
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm transition-opacity duration-300 z-[70] border whitespace-nowrap ${
+                isError ? 'bg-red-800 text-white border-red-400' : 'bg-emeraldDeep text-white border-goldLight/40'
+            }`;
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2800);
+        }
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#1E4635', '#6B2430', '#C9A255', '#E5CE9A', '#D97706', '#059669'];
+            const pieces = Array.from({ length: 120 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height * 0.5,
+                w: 6 + Math.random() * 6,
+                h: 8 + Math.random() * 8,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 4,
+                vy: 3 + Math.random() * 4.5,
+                angle: Math.random() * 360,
+                spin: (Math.random() - 0.5) * 10
+            }));
+
+            let frames = 0;
+            function frame() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.angle += p.spin;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.angle * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                frames++;
+                if (frames < 180) {
+                    requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(frame);
+        }
+
+        // ============================================================
+        // 4. FIRESTORE ACTIONS (Atomic Reveal & Generate)
+        // ============================================================
+        async function performReveal(giverName) {
+            if (!currentUser) return;
+            try {
+                const outcome = await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(drawDocRef);
+                    if (!snap.exists()) {
+                        return { status: 'missing' };
+                    }
+                    const data = snap.data();
+                    const revealedMap = data.revealed || {};
+                    if (revealedMap[giverName]?.revealed) {
+                        return { status: 'already_revealed' };
+                    }
+                    const receiverName = data.assignments?.[giverName];
+                    if (!receiverName) {
+                        return { status: 'missing' };
+                    }
+
+                    const updatedRevealed = {
+                        ...revealedMap,
+                        [giverName]: {
+                            revealed: true,
+                            revealedAt: new Date().toISOString()
+                        }
+                    };
+                    transaction.update(drawDocRef, { revealed: updatedRevealed });
+                    return { status: 'ok', receiverName };
+                });
+
+                if (outcome.status === 'already_revealed') {
+                    showView('lockedState');
+                } else if (outcome.status === 'ok') {
+                    document.getElementById('revealedGiverName').textContent = giverName;
+                    document.getElementById('revealedReceiverName').textContent = outcome.receiverName;
+                    showView('resultCardState');
+                    launchConfetti();
+                } else {
+                    showToast('القرعة غير جاهزة حالياً.', true);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء الاتصال بقاعدة البيانات.', true);
+            }
+        }
+
+        async function generateNewDrawInFirestore() {
+            if (!currentUser) return;
+            const assignments = buildValidAssignments();
+            if (!assignments) {
+                showToast('تعذّر إيجاد توزيع، أعد المحاولة.', true);
+                return;
+            }
+            try {
+                await setDoc(drawDocRef, {
+                    assignments,
+                    revealed: {},
+                    generatedAt: serverTimestamp()
+                });
+                showToast('تم توليد القرعة الجديدة وحفظها بنجاح 🎲');
+            } catch (err) {
+                console.error(err);
+                showToast('فشل حفظ القرعة، تأكد من الاتصال.', true);
+            }
+        }
+
+        // ============================================================
+        // 5. EVENT LISTENERS
+        // ============================================================
+        document.getElementById('openConfirmBtn').addEventListener('click', () => {
+            const name = document.getElementById('nameSelect').value;
+            if (!name) {
+                showToast('اختر اسمك أولاً من القائمة.', true);
+                return;
+            }
+            if (currentDocData?.revealed?.[name]?.revealed) {
+                showView('lockedState');
+                return;
+            }
+            pendingGiverName = name;
+            document.getElementById('confirmTargetName').textContent = name;
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmModal').classList.add('flex');
+        });
+
+        document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+        });
+
+        document.getElementById('confirmRevealBtn').addEventListener('click', async () => {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+            if (pendingGiverName) {
+                await performReveal(pendingGiverName);
+            }
+        });
+
+        document.getElementById('backHomeBtn').addEventListener('click', () => {
+            document.getElementById('nameSelect').value = '';
+            showView('participantFormState');
+        });
+
+        document.getElementById('backFromLockedBtn').addEventListener('click', () => {
+            document.getElementById('nameSelect').value = '';
+            showView('participantFormState');
+        });
+
+        // Organizer Modals
+        document.getElementById('organizerTriggerBtn').addEventListener('click', () => {
+            document.getElementById('pinInput').value = '';
+            document.getElementById('pinModal').classList.remove('hidden');
+            document.getElementById('pinModal').classList.add('flex');
+        });
+
+        document.getElementById('cancelPinBtn').addEventListener('click', () => {
+            document.getElementById('pinModal').classList.add('hidden');
+            document.getElementById('pinModal').classList.remove('flex');
+        });
+
+        document.getElementById('submitPinBtn').addEventListener('click', () => {
+            const pin = document.getElementById('pinInput').value.trim();
+            if (pin === ORGANIZER_PIN) {
+                document.getElementById('pinModal').classList.add('hidden');
+                document.getElementById('pinModal').classList.remove('flex');
+                renderOrganizerTable();
+                document.getElementById('organizerModal').classList.remove('hidden');
+                document.getElementById('organizerModal').classList.add('flex');
+            } else {
+                showToast('رمز المرور غير صحيح.', true);
+            }
+        });
+
+        document.getElementById('closeOrganizerBtn').addEventListener('click', () => {
+            document.getElementById('organizerModal').classList.add('hidden');
+            document.getElementById('organizerModal').classList.remove('flex');
+        });
+
+        document.getElementById('generateDrawBtn').addEventListener('click', async () => {
+            await generateNewDrawInFirestore();
+        });
+
+        // ============================================================
+        // 6. AUTH & REALTIME SUBSCRIPTION
+        // ============================================================
+        async function initApp() {
+            populateSelect();
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                onSnapshot(
+                    drawDocRef,
+                    (snapshot) => {
+                        if (!snapshot.exists()) {
+                            currentDocData = null;
+                            showView('notReadyState');
+                        } else {
+                            currentDocData = snapshot.data();
+                            const resultVisible = !document.getElementById('resultCardState').classList.contains('hidden');
+                            const lockedVisible = !document.getElementById('lockedState').classList.contains('hidden');
+                            if (!resultVisible && !lockedVisible) {
+                                showView('participantFormState');
+                            }
+                        }
+                        renderOrganizerTable();
+                    },
+                    (error) => {
+                        console.error('Snapshot error:', error);
+                        showToast('تعذّر تحديث حالة القرعة.', true);
+                    }
+                );
+            } catch (err) {
+                console.error('Auth/Init error:', err);
+                showToast('تعذّر الاتصال بقاعدة البيانات.', true);
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
