@@ -10,7 +10,6 @@
       --card: #ffffff;
       --primary: #2d5a43;
       --primary-hover: #214432;
-      --accent: #c8a165;
       --text: #1f2937;
       --muted: #6b7280;
       --danger: #b91c1c;
@@ -36,24 +35,9 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.06);
       border: 1px solid var(--border);
     }
-    h1 {
-      margin: 0 0 6px;
-      text-align: center;
-      color: var(--primary);
-      font-size: 1.6rem;
-    }
-    .subtitle {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 22px;
-    }
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 8px;
-      font-size: 0.95rem;
-    }
+    h1 { margin: 0 0 6px; text-align: center; color: var(--primary); font-size: 1.6rem; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.95rem; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem; }
     select, input[type="password"] {
       width: 100%;
       padding: 13px 14px;
@@ -65,9 +49,7 @@
       margin-bottom: 14px;
       outline: none;
     }
-    select:focus, input[type="password"]:focus {
-      border-color: var(--primary);
-    }
+    select:focus, input[type="password"]:focus { border-color: var(--primary); }
     button {
       width: 100%;
       padding: 14px;
@@ -78,19 +60,12 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s;
       -webkit-tap-highlight-color: transparent;
     }
-    button:hover { background: var(--primary-hover); }
-    button.secondary {
-      background: #f3f4f6;
-      color: var(--text);
-      margin-top: 10px;
-    }
-    button.danger {
-      background: var(--danger);
-      margin-top: 10px;
-    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button.secondary { background: #f3f4f6; color: var(--text); margin-top: 10px; }
+    button.danger { background: var(--danger); margin-top: 10px; }
     .result-box {
       margin-top: 18px;
       padding: 20px;
@@ -100,23 +75,9 @@
       text-align: center;
       display: none;
     }
-    .result-box.locked {
-      background: #fef2f2;
-      border-color: #fecaca;
-    }
-    .result-name {
-      font-size: 1.7rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin: 10px 0;
-    }
-    .notice {
-      font-size: 0.85rem;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 14px;
-      line-height: 1.5;
-    }
+    .result-box.locked { background: #fef2f2; border-color: #fecaca; }
+    .result-name { font-size: 1.7rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+    .notice { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 14px; line-height: 1.5; }
     .status-banner {
       background: #fffbeb;
       border: 1px solid #fde68a;
@@ -128,10 +89,13 @@
       margin-bottom: 16px;
       display: none;
     }
-    .admin-trigger {
-      margin-top: 22px;
+    .sync-tag {
+      font-size: 0.8rem;
       text-align: center;
+      color: var(--muted);
+      margin-bottom: 14px;
     }
+    .admin-trigger { margin-top: 22px; text-align: center; }
     .admin-link {
       background: none;
       border: none;
@@ -163,17 +127,8 @@
       overflow-y: auto;
     }
     .modal h2 { margin: 0 0 12px; font-size: 1.25rem; color: var(--primary); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 0.88rem;
-    }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 8px 6px;
-      text-align: right;
-    }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.88rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px 6px; text-align: right; }
     .badge-ok { color: #15803d; font-weight: 700; }
     .badge-wait { color: #b45309; font-weight: 700; }
     .error-text { color: var(--danger); font-size: 0.88rem; margin-bottom: 10px; display: none; }
@@ -184,6 +139,7 @@
   <div class="container">
     <h1>🎁 قرعة هدايا العيد</h1>
     <div class="subtitle">اختر اسمك لتعرف من ستهدي (تُعرض النتيجة مرة واحدة فقط)</div>
+    <div id="syncTag" class="sync-tag">جاري التحقق من المزامنة...</div>
 
     <div id="notReadyBanner" class="status-banner">
       القرعة قيد التجهيز حالياً من قِبل المنظّم ⏳
@@ -229,7 +185,7 @@
     <div class="modal">
       <h2>لوحة إدارة القرعة 🛠️</h2>
       <p style="font-size:0.88rem;color:#4b5563;margin-top:0;">
-        تقدرين هنا تولّدين القرعة أو تعيدين ضبطها، وتتابعين من كشف اسمه بدون ما تظهر لك النتائج.
+        توليد القرعة أو إعادة ضبطها ومتابعة حالة الكشف بدون إظهار النتائج.
       </p>
       <button type="button" id="generateDrawBtn">🎲 توليد / إعادة توليد القرعة</button>
       <button type="button" class="danger" id="resetLocksBtn">🔓 فك القفل عن جميع الأسماء</button>
@@ -250,21 +206,23 @@
   </div>
 
   <script>
-    // ====== 1. الإعدادات والرمز السري ======
+    // ====== 1. الإعدادات والمزامنة السحابية (قفل مشترك بين كل الجوالات) ======
     const ADMIN_PASSWORD = "3553";
-    const STORAGE_KEY_DRAW = "family_gift_draw_v1";
-    const STORAGE_KEY_LOCKS = "family_gift_locks_v1";
+    const CLOUD_CONFIG = {
+      enabled: false, // غيّرها إلى true بعد وضع BIN_ID و MASTER_KEY من jsonbin.io
+      binId: "PUT_YOUR_BIN_ID_HERE",
+      masterKey: "PUT_YOUR_MASTER_KEY_HERE"
+    };
 
-    // ====== 2. قائمة المشاركين (عدّلي الأسماء الحقيقية هنا بسهولة) ======
-    // family: رقم العائلة (1 إلى 5) أو "special" للدائرة المغلقة أو "elder" للكبار أو "uncle_mohammad"
-    // gender: "F" أو "M"
-    // elder: true إذا كان من الكبار (يهدي للجميع)
+    const LOCAL_KEY = "family_gift_cloud_fallback_v1";
+
+    // ====== 2. قائمة المشاركين (26 مشاركاً بعد استبعاد سليمان) ======
     const PARTICIPANTS = [
-      // الكبار واستثناءاتهم
+      // المجموعة 5: الكبار واستثناءاتهم
       { id: "mama_noura", name: "ماما نورة", family: "elders_restricted", gender: "F", elder: true },
-      { id: "maram", name: "مرام", family: "elders_restricted", gender: "F", elder: true },
-      { id: "taghreed", name: "تغريد", family: "elders_restricted", gender: "F", elder: true },
-      { id: "huda", name: "هدى", family: "elders_restricted", gender: "F", elder: true },
+      { id: "maram", name: "خالة مرام", family: "elders_restricted", gender: "F", elder: true },
+      { id: "taghreed", name: "خالة تغريد", family: "elders_restricted", gender: "F", elder: true },
+      { id: "huda", name: "خالة هدى", family: "elders_restricted", gender: "F", elder: true },
       { id: "uncle_mohammad", name: "خال محمد", family: "exempt", gender: "M", elder: true },
 
       // الدائرة المغلقة (3 أشخاص يهدون داخل نفس المجموعة فقط)
@@ -272,57 +230,109 @@
       { id: "abdulaziz", name: "عبدالعزيز", family: "sub3", gender: "M", sub3: true },
       { id: "ibrahim_d", name: "إبراهيم الدعيجي", family: "sub3", gender: "M", sub3: true },
 
-      // بقية المشاركين من العائلات (1-5) — استبدلي الأسماء هنا بأسماء العائلة الـ 18 المتبقية
-      { id: "f1_1", name: "مشارك 1 (عائلة 1 - أنثى)", family: "1", gender: "F" },
-      { id: "f1_2", name: "مشارك 2 (عائلة 1 - أنثى)", family: "1", gender: "F" },
-      { id: "f1_3", name: "مشارك 3 (عائلة 1 - ذكر)", family: "1", gender: "M" },
-      { id: "f1_4", name: "مشارك 4 (عائلة 1 - ذكر)", family: "1", gender: "M" },
+      // عائلة 1: خالة ندى
+      { id: "f1_nada", name: "خالة ندى", family: "1", gender: "F" },
+      { id: "f1_dana", name: "الدانه", family: "1", gender: "F" },
+      { id: "f1_faris", name: "فارس", family: "1", gender: "M" },
 
-      { id: "f2_1", name: "مشارك 5 (عائلة 2 - أنثى)", family: "2", gender: "F" },
-      { id: "f2_2", name: "مشارك 6 (عائلة 2 - أنثى)", family: "2", gender: "F" },
-      { id: "f2_3", name: "مشارك 7 (عائلة 2 - ذكر)", family: "2", gender: "M" },
-      { id: "f2_4", name: "مشارك 8 (عائلة 2 - ذكر)", family: "2", gender: "M" },
+      // عائلة 2: خالة فوزية (بدون سليمان)
+      { id: "f2_fawzia", name: "خالة فوزية", family: "2", gender: "F" },
+      { id: "f2_azzam", name: "عزام", family: "2", gender: "M" },
+      { id: "f2_ghaid", name: "غيد", family: "2", gender: "F" },
+      { id: "f2_ziad", name: "زياد", family: "2", gender: "M" },
+      { id: "f2_badr", name: "بدر", family: "2", gender: "M" },
 
-      { id: "f3_1", name: "مشارك 9 (عائلة 3 - أنثى)", family: "3", gender: "F" },
-      { id: "f3_2", name: "مشارك 10 (عائلة 3 - أنثى)", family: "3", gender: "F" },
-      { id: "f3_3", name: "مشارك 11 (عائلة 3 - ذكر)", family: "3", gender: "M" },
-      { id: "f3_4", name: "مشارك 12 (عائلة 3 - ذكر)", family: "3", gender: "M" },
+      // عائلة 3: خالة بدرية
+      { id: "f3_badria", name: "خالة بدرية", family: "3", gender: "F" },
+      { id: "f3_ibrahim_k", name: "إبراهيم الكبيدة", family: "3", gender: "M" },
+      { id: "f3_rayyan", name: "ريان", family: "3", gender: "M" },
+      { id: "f3_mohammad_k", name: "محمد الكبيدة", family: "3", gender: "M" },
+      { id: "f3_basim", name: "باسم", family: "3", gender: "M" },
 
-      { id: "f4_1", name: "مشارك 13 (عائلة 4 - أنثى)", family: "4", gender: "F" },
-      { id: "f4_2", name: "مشارك 14 (عائلة 4 - أنثى)", family: "4", gender: "F" },
-      { id: "f4_3", name: "مشارك 15 (عائلة 4 - ذكر)", family: "4", gender: "M" },
-
-      { id: "f5_1", name: "مشارك 16 (عائلة 5 - أنثى)", family: "5", gender: "F" },
-      { id: "f5_2", name: "مشارك 17 (عائلة 5 - أنثى)", family: "5", gender: "F" },
-      { id: "f5_3", name: "مشارك 18 (عائلة 5 - ذكر)", family: "5", gender: "M" }
+      // عائلة 4: خالة منى
+      { id: "f4_muna", name: "خالة منى", family: "4", gender: "F" },
+      { id: "f4_ahmad", name: "أحمد", family: "4", gender: "M" },
+      { id: "f4_atheer", name: "أثير", family: "4", gender: "F" },
+      { id: "f4_kadi", name: "كادي", family: "4", gender: "F" },
+      { id: "f4_khalid", name: "خالد", family: "4", gender: "M" }
     ];
 
-    // ====== 3. دوال التحقق من الشروط وتوليد القرعة ======
-    function isValidPair(giver, receiver) {
+    // ====== 3. طبقة التخزين المشترك ======
+    function hasCloudConfig() {
+      return (
+        CLOUD_CONFIG.enabled &&
+        CLOUD_CONFIG.binId &&
+        !CLOUD_CONFIG.binId.startsWith("PUT_") &&
+        CLOUD_CONFIG.masterKey &&
+        !CLOUD_CONFIG.masterKey.startsWith("PUT_")
+      );
+    }
+
+    function readLocalState() {
+      try {
+        return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{"draw":null,"locks":{}}');
+      } catch {
+        return { draw: null, locks: {} };
+      }
+    }
+
+    function writeLocalState(state) {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+    }
+
+    async function loadState() {
+      if (!hasCloudConfig()) {
+        return readLocalState();
+      }
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_CONFIG.binId}/latest`, {
+        headers: { "X-Master-Key": CLOUD_CONFIG.masterKey }
+      });
+      if (!res.ok) throw new Error("فشل قراءة الحالة السحابية");
+      const data = await res.json();
+      const record = data.record || {};
+      const state = {
+        draw: record.draw || null,
+        locks: record.locks || {}
+      };
+      writeLocalState(state);
+      return state;
+    }
+
+    async function saveState(state) {
+      writeLocalState(state);
+      if (!hasCloudConfig()) return;
+      const res = await fetch(`https://api.jsonbin.io/v3/b/${CLOUD_CONFIG.binId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Master-Key": CLOUD_CONFIG.masterKey
+        },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) throw new Error("فشل حفظ الحالة السحابية");
+    }
+
+    // ====== 4. التحقق من الشروط وتوليد القرعة بمرونة ======
+    function isValidPair(giver, receiver, strictGender = true) {
       if (giver.id === receiver.id) return false;
 
-      // الدائرة المغلقة (هيثم، عبدالعزيز، إبراهيم الدعيجي)
       if (giver.sub3 || receiver.sub3) {
         return !!(giver.sub3 && receiver.sub3);
       }
 
-      // منع ماما نورة والخالات (مرام، تغريد، هدى) من الإهداء لبعضهم
       if (giver.family === "elders_restricted" && receiver.family === "elders_restricted") {
         return false;
       }
 
-      // خال محمد معفى من قيود العائلة
       if (giver.id === "uncle_mohammad" || receiver.id === "uncle_mohammad") {
         return true;
       }
 
-      // منع الإهداء داخل نفس العائلة للوحدات (1-5)
       if (!giver.elder && !receiver.elder && giver.family === receiver.family) {
         return false;
       }
 
-      // فصل الجنسين ما عدا الكبار
-      if (!giver.elder && !receiver.elder && giver.gender !== receiver.gender) {
+      if (strictGender && !giver.elder && !receiver.elder && giver.gender !== receiver.gender) {
         return false;
       }
 
@@ -333,147 +343,15 @@
       const ids = PARTICIPANTS.map(p => p.id);
       const map = Object.fromEntries(PARTICIPANTS.map(p => [p.id, p]));
 
-      for (let attempt = 0; attempt < 3000; attempt++) {
-        let receivers = [...ids].sort(() => Math.random() - 0.5);
-        let ok = true;
-        let result = {};
-        for (let i = 0; i < ids.length; i++) {
-          const g = map[ids[i]];
-          const r = map[receivers[i]];
-          if (!isValidPair(g, r)) { ok = false; break; }
-          result[g.id] = r.id;
-        }
-        if (ok) return result;
-      }
-      return null;
-    }
+      for (const strictGender of [true, false]) {
+        for (let attempt = 0; attempt < 8000; attempt++) {
+          const receivers = [...ids];
+          for (let i = receivers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
+          }
 
-    // ====== 4. إدارة التخزين والواجهة ======
-    function getDraw() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_DRAW) || "null"); } catch { return null; }
-    }
-    function getLocks() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_LOCKS) || "{}"); } catch { return {}; }
-    }
-    function saveDraw(draw) { localStorage.setItem(STORAGE_KEY_DRAW, JSON.stringify(draw)); }
-    function saveLocks(locks) { localStorage.setItem(STORAGE_KEY_LOCKS, JSON.stringify(locks)); }
-
-    const nameSelect = document.getElementById("nameSelect");
-    const revealBtn = document.getElementById("revealBtn");
-    const resultBox = document.getElementById("resultBox");
-    const resultTitle = document.getElementById("resultTitle");
-    const resultName = document.getElementById("resultName");
-    const resultDesc = document.getElementById("resultDesc");
-    const notReadyBanner = document.getElementById("notReadyBanner");
-
-    function initUI() {
-      nameSelect.innerHTML = '<option value="">-- اختر اسمك من القائمة --</option>';
-      PARTICIPANTS.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = p.name;
-        nameSelect.appendChild(opt);
-      });
-      notReadyBanner.style.display = getDraw() ? "none" : "block";
-    }
-
-    revealBtn.addEventListener("click", () => {
-      const selectedId = nameSelect.value;
-      if (!selectedId) {
-        alert("الرجاء اختيار اسمك أولاً");
-        return;
-      }
-      const draw = getDraw();
-      if (!draw) {
-        alert("القرعة قيد التجهيز حالياً من قِبل المنظّم");
-        return;
-      }
-      const locks = getLocks();
-      if (locks[selectedId]) {
-        resultBox.style.display = "block";
-        resultBox.classList.add("locked");
-        resultTitle.textContent = "🔒 تم عرض هذه النتيجة مسبقاً";
-        resultName.textContent = "مغلق";
-        resultDesc.textContent = "لا يمكن إعادة عرض اسم الشخص مرة أخرى حفاظاً على سرية القرعة.";
-        return;
-      }
-
-      const receiverId = draw[selectedId];
-      const receiver = PARTICIPANTS.find(p => p.id === receiverId);
-      locks[selectedId] = true;
-      saveLocks(locks);
-
-      resultBox.style.display = "block";
-      resultBox.classList.remove("locked");
-      resultTitle.textContent = "🎉 ستُهدي هديتك إلى:";
-      resultName.textContent = receiver ? receiver.name : "غير معروف";
-      resultDesc.textContent = "احفظ الاسم عندك الآن؛ تم إقفال نتيجتك ولن تظهر مرة أخرى.";
-    });
-
-    // ====== 5. إدارة المنظّم ======
-    const authModal = document.getElementById("authModal");
-    const adminModal = document.getElementById("adminModal");
-    const adminPassInput = document.getElementById("adminPassInput");
-    const authError = document.getElementById("authError");
-    const adminMsg = document.getElementById("adminMsg");
-
-    document.getElementById("openAdminBtn").addEventListener("click", () => {
-      adminPassInput.value = "";
-      authError.style.display = "none";
-      authModal.classList.add("open");
-    });
-    document.getElementById("closeAuthBtn").addEventListener("click", () => {
-      authModal.classList.remove("open");
-    });
-    document.getElementById("submitPassBtn").addEventListener("click", () => {
-      if (adminPassInput.value.trim() === ADMIN_PASSWORD) {
-        authModal.classList.remove("open");
-        adminMsg.textContent = "";
-        renderStatusTable();
-        adminModal.classList.add("open");
-      } else {
-        authError.style.display = "block";
-      }
-    });
-    document.getElementById("closeAdminBtn").addEventListener("click", () => {
-      adminModal.classList.remove("open");
-    });
-
-    function renderStatusTable() {
-      const locks = getLocks();
-      const tbody = document.getElementById("statusTableBody");
-      tbody.innerHTML = "";
-      PARTICIPANTS.forEach(p => {
-        const tr = document.createElement("tr");
-        const isLocked = !!locks[p.id];
-        tr.innerHTML = `<td>${p.name}</td><td class="${isLocked ? 'badge-ok' : 'badge-wait'}">${isLocked ? 'تم الكشف والغلق ✅' : 'لم يفتحها بعد ⏳'}</td>`;
-        tbody.appendChild(tr);
-      });
-    }
-
-    document.getElementById("generateDrawBtn").addEventListener("click", () => {
-      const draw = generateValidDraw();
-      if (!draw) {
-        adminMsg.style.color = "#b91c1c";
-        adminMsg.textContent = "تعذر توليد توزيع مطابق للشروط، تأكدي من عدد الذكور/الإناث في العائلات.";
-        return;
-      }
-      saveDraw(draw);
-      saveLocks({});
-      notReadyBanner.style.display = "none";
-      adminMsg.style.color = "#15803d";
-      adminMsg.textContent = "✅ تم توليد القرعة الجديدة وحفظها بنجاح!";
-      renderStatusTable();
-    });
-
-    document.getElementById("resetLocksBtn").addEventListener("click", () => {
-      saveLocks({});
-      adminMsg.style.color = "#15803d";
-      adminMsg.textContent = "✅ تم فك القفل عن جميع الأسماء.";
-      renderStatusTable();
-    });
-
-    initUI();
-  </script>
-</body>
-</html>
+          let ok = true;
+          const result = {};
+          for (let i = 0; i < ids.length; i++) {
+            const g = map[ids[i]];
